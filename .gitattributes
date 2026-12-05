@@ -1,0 +1,3 @@
+# Windows batch files ko CRLF line endings chahiye, warna labels/goto toot sakte hain
+*.bat text eol=crlf
+*.cmd text eol=crlf

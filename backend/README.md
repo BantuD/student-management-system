@@ -6,30 +6,53 @@
 |---|---|
 | `Coaching.Api` | HTTP API: controllers, middleware, `Program.cs` |
 | `Coaching.Domain` | Entities aur rules. Kisi framework par depend nahi karta |
-| `Coaching.Infrastructure` | EF Core, PostgreSQL, baad me file storage aur email |
+| `Coaching.Infrastructure` | EF Core, PostgreSQL, tenancy, baad me file storage aur email |
+| `tests/Coaching.UnitTests` | Database ke bina chalne wale tests |
 
 Reference ki disha: `Api → Infrastructure → Domain`
 
 ## Local setup (pehli baar)
 
-1. Database banao (postgres user ka password poochega):
+1. Tools restore karo (`dotnet-ef`, `dotnet-tools.json` me pinned hai):
 
    ```powershell
-   & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE DATABASE coaching_dev;"
+   dotnet tool restore
    ```
 
-2. Connection string user-secrets me rakho. Ye repo ke bahar store hota hai, isliye password git me nahi jayega:
+2. Database banao: `Database\CreateNewDB.bat` par double-click karo (postgres superuser ka password poochega).
+   Ye `coaching_dev` database aur `coaching_app` user banata hai.
 
-   ```powershell
-   dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=coaching_dev;Username=postgres;Password=<APNA_PASSWORD>" --project src/Coaching.Api
-   ```
+3. Connection string pehle se `src/Coaching.Api/appsettings.Development.json` me hai (`coaching_app` user, sirf local ke liye).
+   Script me password badlo to wahan bhi badlo.
 
-3. Chalao aur check karo:
+4. Chalao. Development me pending migrations aur demo data (2 coachings) khud lag jaate hain:
 
    ```powershell
    dotnet run --project src/Coaching.Api --launch-profile http
-   # doosre terminal me:
-   curl http://localhost:5062/health   # -> Healthy
    ```
 
-> Note: abhi `postgres` (superuser) se connect kar rahe hain. Step 3 me app ke liye alag non-superuser role banega, kyunki superuser par Row Level Security lagu nahi hoti.
+## Test karo
+
+Browser (Chrome/Edge `*.localhost` ko khud apne computer par bhejte hain):
+
+| URL | Expected |
+|---|---|
+| http://localhost:5062/health | `Healthy` |
+| http://abc.localhost:5062/api/tenant/config | 200: ABC Classes ki branding |
+| http://xyz.localhost:5062/api/tenant/config | 403: suspended coaching |
+| http://nahi-hai.localhost:5062/api/tenant/config | 404: aisi coaching nahi |
+| http://localhost:5062/api/tenant/config | 400: subdomain ke bina koi coaching nahi |
+
+Terminal se: `curl.exe -H "Host: abc.localhost" http://localhost:5062/api/tenant/config`
+VS Code / Visual Studio me: `src/Coaching.Api/Coaching.Api.http` file ke requests.
+
+Unit tests: `dotnet test`
+
+## Naya migration
+
+```powershell
+dotnet ef migrations add <Naam> --project src/Coaching.Infrastructure --startup-project src/Coaching.Api --output-dir Persistence/Migrations
+```
+
+> Note: app `coaching_app` (non-superuser) se connect karti hai, kyunki superuser par Row Level Security lagu nahi hoti.
+> Ye password sirf local development ka hai. Production ki connection string kabhi appsettings me commit mat karna.

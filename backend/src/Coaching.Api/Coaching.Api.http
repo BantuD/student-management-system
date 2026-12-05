@@ -1,5 +1,19 @@
 @Coaching.Api_HostAddress = http://localhost:5062
 
+### Health: API + database
 GET {{Coaching.Api_HostAddress}}/health
 
-###
+### Active coaching -> 200 + branding
+GET {{Coaching.Api_HostAddress}}/api/tenant/config
+Host: abc.localhost
+
+### Suspended coaching -> 403
+GET {{Coaching.Api_HostAddress}}/api/tenant/config
+Host: xyz.localhost
+
+### Unknown coaching -> 404
+GET {{Coaching.Api_HostAddress}}/api/tenant/config
+Host: nahi-hai.localhost
+
+### Platform host (no subdomain) -> 400
+GET {{Coaching.Api_HostAddress}}/api/tenant/config

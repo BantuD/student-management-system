@@ -4,4 +4,7 @@
     <Project Path="src/Coaching.Domain/Coaching.Domain.csproj" />
     <Project Path="src/Coaching.Infrastructure/Coaching.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Coaching.UnitTests/Coaching.UnitTests.csproj" />
+  </Folder>
 </Solution>

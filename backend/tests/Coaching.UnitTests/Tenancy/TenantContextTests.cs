@@ -34,4 +34,29 @@ public class TenantContextTests
         context.Set(SampleTenant());
         Assert.Throws<InvalidOperationException>(() => context.Set(SampleTenant()));
     }
+
+    [Fact]
+    public void New_context_is_neither_tenant_nor_system()
+    {
+        var context = new TenantContext();
+        Assert.False(context.HasTenant);
+        Assert.False(context.IsSystem); // fail closed: RLS kuch nahi dikhayega
+    }
+
+    [Fact]
+    public void System_context_cannot_get_a_tenant()
+    {
+        var context = new TenantContext();
+        context.UseSystemContext();
+        Assert.True(context.IsSystem);
+        Assert.Throws<InvalidOperationException>(() => context.Set(SampleTenant()));
+    }
+
+    [Fact]
+    public void Tenant_request_cannot_become_system()
+    {
+        var context = new TenantContext();
+        context.Set(SampleTenant());
+        Assert.Throws<InvalidOperationException>(() => context.UseSystemContext());
+    }
 }

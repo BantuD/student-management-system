@@ -1,0 +1,5 @@
+@Coaching.Api_HostAddress = http://localhost:5062
+
+GET {{Coaching.Api_HostAddress}}/health
+
+###
